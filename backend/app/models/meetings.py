@@ -2,12 +2,15 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID as SQLAlchemyUUID
@@ -80,4 +83,138 @@ class Conversation(Base):
         "User",
         foreign_keys=[owner_user_id],
         back_populates="owned_conversations",
+    )
+    speakers: Mapped[list["Speaker"]] = relationship(
+        "Speaker",
+        foreign_keys="Speaker.conversation_id",
+        back_populates="conversation",
+    )
+    meeting_participants: Mapped[list["MeetingParticipant"]] = relationship(
+        "MeetingParticipant",
+        foreign_keys="MeetingParticipant.conversation_id",
+        back_populates="conversation",
+    )
+
+
+class Speaker(Base):
+    __tablename__ = "speakers"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "speaker_id",
+            "conversation_id",
+            name="uq_speakers_speaker_conversation",
+        ),
+        Index("ix_speakers_conversation_id", "conversation_id"),
+        Index("ix_speakers_user_id", "user_id"),
+    )
+
+    speaker_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    speaker_label: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+    identity_known: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+    user_id: Mapped[UUID | None] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("users.user_id"),
+        nullable=True,
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="speakers",
+    )
+    confirmed_user: Mapped["User | None"] = relationship(
+        "User",
+        foreign_keys=[user_id],
+        back_populates="speaker_links",
+    )
+    meeting_participants: Mapped[list["MeetingParticipant"]] = relationship(
+        "MeetingParticipant",
+        primaryjoin=(
+            "and_(Speaker.speaker_id == MeetingParticipant.speaker_id, "
+            "Speaker.conversation_id == MeetingParticipant.conversation_id)"
+        ),
+        foreign_keys="MeetingParticipant.speaker_id,MeetingParticipant.conversation_id",
+        back_populates="speaker",
+        overlaps="meeting_participants",
+    )
+
+
+class MeetingParticipant(Base):
+    __tablename__ = "meeting_participants"
+
+    __table_args__ = (
+        CheckConstraint(
+            "participant_role IN ('host', 'presenter', 'attendee', 'guest')",
+            name="ck_meeting_participants_participant_role",
+        ),
+        ForeignKeyConstraint(
+            ["speaker_id", "conversation_id"],
+            ["speakers.speaker_id", "speakers.conversation_id"],
+            name="fk_meeting_participants_speaker_conversation",
+        ),
+        Index("ix_meeting_participants_conversation_id", "conversation_id"),
+        Index("ix_meeting_participants_user_id", "user_id"),
+        Index("ix_meeting_participants_speaker_id", "speaker_id"),
+    )
+
+    participant_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    user_id: Mapped[UUID | None] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("users.user_id"),
+        nullable=True,
+    )
+    speaker_id: Mapped[UUID | None] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        nullable=True,
+    )
+    participant_role: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="meeting_participants",
+        overlaps="meeting_participants",
+    )
+    confirmed_user: Mapped["User | None"] = relationship(
+        "User",
+        foreign_keys=[user_id],
+        back_populates="meeting_participant_links",
+    )
+    speaker: Mapped["Speaker | None"] = relationship(
+        "Speaker",
+        primaryjoin=(
+            "and_(MeetingParticipant.speaker_id == Speaker.speaker_id, "
+            "MeetingParticipant.conversation_id == Speaker.conversation_id)"
+        ),
+        foreign_keys="[MeetingParticipant.speaker_id, MeetingParticipant.conversation_id]",
+        back_populates="meeting_participants",
+        overlaps="conversation,meeting_participants",
     )

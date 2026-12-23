@@ -48,6 +48,16 @@ class User(Base):
         foreign_keys="Conversation.owner_user_id",
         back_populates="owner",
     )
+    speaker_links: Mapped[list["Speaker"]] = relationship(
+        "Speaker",
+        foreign_keys="Speaker.user_id",
+        back_populates="confirmed_user",
+    )
+    meeting_participant_links: Mapped[list["MeetingParticipant"]] = relationship(
+        "MeetingParticipant",
+        foreign_keys="MeetingParticipant.user_id",
+        back_populates="confirmed_user",
+    )
 
 
 class Role(Base):
