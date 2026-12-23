@@ -1,0 +1,20 @@
+
+Project Manager: We need to develop a mobile application for our customers.
+
+Developer: Should we build the application for Android only or for both Android and iOS?
+
+Project Manager: We haven't finalised that yet.
+
+Developer: What is the expected project budget?
+
+Project Manager: The finance team is still reviewing the budget.
+
+Developer: Who will be responsible for designing the application UI?
+
+Project Manager: I will discuss the design responsibility with the design team.
+
+Developer: When should we start the development?
+
+Project Manager: We can begin once the platform and budget are confirmed.
+
+Developer: Understood. I will wait for the final requirements.

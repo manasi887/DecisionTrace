@@ -1,0 +1,22 @@
+{
+  "conversation_id": "05_no_decisions",
+  "segments": [
+    {"id": "S1", "speaker": "Team Lead", "text": "I was thinking about introducing an AI chatbot for our website."},
+    {"id": "S2", "speaker": "Developer", "text": "That sounds interesting. We could use an open-source language model."},
+    {"id": "S3", "speaker": "Designer", "text": "We might also explore different dashboard designs."},
+    {"id": "S4", "speaker": "Team Lead", "text": "There are several chatbot frameworks available."},
+    {"id": "S5", "speaker": "Developer", "text": "Yes, LangChain and LlamaIndex are worth exploring."},
+    {"id": "S6", "speaker": "Designer", "text": "We could also consider adding a voice interaction feature."},
+    {"id": "S7", "speaker": "Team Lead", "text": "Let's discuss these ideas in more detail during our next meeting."},
+    {"id": "S8", "speaker": "Developer", "text": "Sure. We need to explore the available options first."}
+  ],
+  "findings": [
+    {"id": "F1", "type": "proposal", "status": "proposed", "description": "Introduce an AI chatbot for the website.", "evidence_segment_ids": ["S1", "S2"]},
+    {"id": "F2", "type": "technology_proposal", "status": "proposed", "description": "Consider using an open-source language model for the chatbot.", "evidence_segment_ids": ["S2"]},
+    {"id": "F3", "type": "design_proposal", "status": "proposed", "description": "Explore different dashboard designs.", "evidence_segment_ids": ["S3"]},
+    {"id": "F4", "type": "technology_proposal", "status": "proposed", "description": "Explore LangChain and LlamaIndex as possible chatbot frameworks.", "evidence_segment_ids": ["S4", "S5"]},
+    {"id": "F5", "type": "feature_proposal", "status": "proposed", "description": "Consider adding a voice interaction feature.", "evidence_segment_ids": ["S6"]},
+    {"id": "F6", "type": "planned_action", "status": "planned", "description": "Discuss the proposed ideas in more detail during the next meeting.", "evidence_segment_ids": ["S7", "S8"]},
+    {"id": "F7", "type": "pending_action", "status": "pending", "description": "Explore available options before making a decision.", "responsible_speaker": null, "evidence_segment_ids": ["S8"]}
+  ]
+}

@@ -1,0 +1,14 @@
+
+Project Manager: The project budget has been approved for Rs. 5 lakh.
+
+Finance Manager: Yes, the approved budget is Rs. 5 lakh.
+
+Project Manager: We should allocate Rs. 2 lakh for development.
+
+Finance Manager: I checked the latest budget report. The approved budget is Rs. 4 lakh.
+
+Project Manager: I was informed that the budget was Rs. 5 lakh.
+
+Finance Manager: I have not received any confirmation about a budget increase.
+
+Project Manager: We need to verify the final approved budget before proceeding.

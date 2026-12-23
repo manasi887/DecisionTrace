@@ -1,0 +1,22 @@
+{
+  "conversation_id": "01_clear_decisions",
+  "segments": [
+    {"id": "S1", "speaker": "Manager", "text": "We need to develop a customer feedback dashboard."},
+    {"id": "S2", "speaker": "Developer", "text": "I can handle the backend development."},
+    {"id": "S3", "speaker": "Manager", "text": "Great. The dashboard should include customer ratings, feedback categories, and monthly trends."},
+    {"id": "S4", "speaker": "Developer", "text": "I will complete the backend API by Friday."},
+    {"id": "S5", "speaker": "Manager", "text": "Agreed. I will prepare the UI design by Thursday."},
+    {"id": "S6", "speaker": "Developer", "text": "Once the API is ready, I will share it with the frontend team."},
+    {"id": "S7", "speaker": "Manager", "text": "Let's finalise the dashboard by next Monday."},
+    {"id": "S8", "speaker": "Developer", "text": "Agreed. I will make sure the backend is ready by Friday."}
+  ],
+  "findings": [
+    {"id": "F1", "type": "project_objective", "status": "accepted", "description": "Develop a customer feedback dashboard.", "evidence_segment_ids": ["S1", "S2", "S3"]},
+    {"id": "F2", "type": "requirement", "status": "proposed", "description": "The dashboard should include customer ratings, feedback categories, and monthly trends.", "evidence_segment_ids": ["S3"]},
+    {"id": "F3", "type": "commitment", "status": "active", "description": "Handle backend development.", "responsible_speaker": "Developer", "evidence_segment_ids": ["S2", "S3"]},
+    {"id": "F4", "type": "commitment", "status": "active", "description": "Complete the backend API by Friday.", "responsible_speaker": "Developer", "deadline": "Friday (year and calendar date not specified)", "evidence_segment_ids": ["S4", "S8"]},
+    {"id": "F5", "type": "commitment", "status": "active", "description": "Prepare the UI design by Thursday.", "responsible_speaker": "Manager", "deadline": "Thursday (year and calendar date not specified)", "evidence_segment_ids": ["S5"]},
+    {"id": "F6", "type": "commitment", "status": "active", "description": "Share the API with the frontend team once it is ready.", "responsible_speaker": "Developer", "evidence_segment_ids": ["S6"]},
+    {"id": "F7", "type": "deadline", "status": "proposed", "description": "Finalise the dashboard by next Monday.", "responsible_speaker": null, "deadline": "Next Monday (exact calendar date not specified)", "evidence_segment_ids": ["S7"]}
+  ]
+}

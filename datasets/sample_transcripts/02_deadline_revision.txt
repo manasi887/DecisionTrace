@@ -1,0 +1,14 @@
+
+Project Manager: We need to launch the new website by 15 December.
+
+Developer: I can complete the frontend development by 10 December.
+
+Project Manager: Great. The backend integration should also be completed by 12 December.
+
+Developer: I have encountered some API integration issues. I may need two additional days.
+
+Project Manager: In that case, let's move the website launch deadline from 15 December to 18 December.
+
+Developer: Understood. I will complete the integration by 16 December.
+
+Project Manager: Agreed. The final launch deadline is now 18 December.

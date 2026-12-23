@@ -1,0 +1,26 @@
+{
+  "conversation_id": "06_unlabelled_conversation",
+  "segments": [
+    {"id": "S1", "speaker": "Unknown", "text": "We need to develop a new student attendance management system."},
+    {"id": "S2", "speaker": "Unknown", "text": "The system should allow teachers to upload classroom photographs and automatically identify students."},
+    {"id": "S3", "speaker": "Unknown", "text": "We should also consider Wi-Fi verification to reduce proxy attendance."},
+    {"id": "S4", "speaker": "Unknown", "text": "That sounds useful, but we need to check whether face recognition will work accurately in crowded classrooms."},
+    {"id": "S5", "speaker": "Unknown", "text": "We can initially develop the face recognition module using Python and OpenCV."},
+    {"id": "S6", "speaker": "Unknown", "text": "What database should we use for storing student information?"},
+    {"id": "S7", "speaker": "Unknown", "text": "MySQL could be a suitable option because we already have experience working with it."},
+    {"id": "S8", "speaker": "Unknown", "text": "We also need to decide who will handle the frontend development."},
+    {"id": "S9", "speaker": "Unknown", "text": "Let's discuss the technology choices and responsibilities in our next meeting."},
+    {"id": "S10", "speaker": "Unknown", "text": "We should prepare a basic project plan before starting development."}
+  ],
+  "findings": [
+    {"id": "F1", "type": "project_objective", "status": "proposed", "description": "Develop a new student attendance management system.", "responsible_speaker": null, "evidence_segment_ids": ["S1"]},
+    {"id": "F2", "type": "feature_proposal", "status": "proposed", "description": "Allow teachers to upload classroom photographs and automatically identify students.", "evidence_segment_ids": ["S2"]},
+    {"id": "F3", "type": "feature_proposal", "status": "proposed", "description": "Consider Wi-Fi verification to reduce proxy attendance.", "evidence_segment_ids": ["S3"]},
+    {"id": "F4", "type": "unresolved_question", "status": "unresolved", "description": "Whether face recognition will work accurately in crowded classrooms.", "evidence_segment_ids": ["S4"]},
+    {"id": "F5", "type": "technology_proposal", "status": "proposed", "description": "Consider using Python and OpenCV to develop the face recognition module.", "evidence_segment_ids": ["S5"]},
+    {"id": "F6", "type": "unresolved_question", "status": "unresolved", "description": "Which database should be used to store student information?", "evidence_segment_ids": ["S6", "S7", "S9"]},
+    {"id": "F7", "type": "unresolved_question", "status": "unresolved", "description": "Who will handle frontend development?", "evidence_segment_ids": ["S8", "S9"]},
+    {"id": "F8", "type": "planned_action", "status": "planned", "description": "Discuss technology choices and project responsibilities during the next meeting.", "evidence_segment_ids": ["S9"]},
+    {"id": "F9", "type": "pending_action", "status": "pending", "description": "Prepare a basic project plan before development begins.", "responsible_speaker": null, "evidence_segment_ids": ["S10"]}
+  ]
+}

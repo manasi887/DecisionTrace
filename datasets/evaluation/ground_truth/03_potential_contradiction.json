@@ -1,0 +1,18 @@
+{
+  "conversation_id": "03_potential_contradiction",
+  "segments": [
+    {"id": "S1", "speaker": "Project Manager", "text": "The project budget has been approved for Rs. 5 lakh."},
+    {"id": "S2", "speaker": "Finance Manager", "text": "Yes, the approved budget is Rs. 5 lakh."},
+    {"id": "S3", "speaker": "Project Manager", "text": "We should allocate Rs. 2 lakh for development."},
+    {"id": "S4", "speaker": "Finance Manager", "text": "I checked the latest budget report. The approved budget is Rs. 4 lakh."},
+    {"id": "S5", "speaker": "Project Manager", "text": "I was informed that the budget was Rs. 5 lakh."},
+    {"id": "S6", "speaker": "Finance Manager", "text": "I have not received any confirmation about a budget increase."},
+    {"id": "S7", "speaker": "Project Manager", "text": "We need to verify the final approved budget before proceeding."}
+  ],
+  "findings": [
+    {"id": "F1", "type": "budget_information", "status": "contested", "description": "The project budget was initially confirmed as Rs. 5 lakh.", "evidence_segment_ids": ["S1", "S2"]},
+    {"id": "F2", "type": "potential_contradiction", "status": "unresolved", "description": "Conflicting information exists regarding the approved project budget.", "value_a": "Rs. 5 lakh", "value_b": "Rs. 4 lakh", "evidence_segment_ids": ["S1", "S2", "S4", "S5"]},
+    {"id": "F3", "type": "proposal", "status": "proposed", "description": "Allocate Rs. 2 lakh for development.", "evidence_segment_ids": ["S3"]},
+    {"id": "F4", "type": "unresolved_question", "status": "unresolved", "description": "What is the final approved project budget: Rs. 4 lakh or Rs. 5 lakh?", "evidence_segment_ids": ["S4", "S5", "S6", "S7"]}
+  ]
+}

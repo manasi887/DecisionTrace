@@ -1,0 +1,23 @@
+{
+  "conversation_id": "04_unresolved_questions",
+  "segments": [
+    {"id": "S1", "speaker": "Project Manager", "text": "We need to develop a mobile application for our customers."},
+    {"id": "S2", "speaker": "Developer", "text": "Should we build the application for Android only or for both Android and iOS?"},
+    {"id": "S3", "speaker": "Project Manager", "text": "We haven't finalised that yet."},
+    {"id": "S4", "speaker": "Developer", "text": "What is the expected project budget?"},
+    {"id": "S5", "speaker": "Project Manager", "text": "The finance team is still reviewing the budget."},
+    {"id": "S6", "speaker": "Developer", "text": "Who will be responsible for designing the application UI?"},
+    {"id": "S7", "speaker": "Project Manager", "text": "I will discuss the design responsibility with the design team."},
+    {"id": "S8", "speaker": "Developer", "text": "When should we start the development?"},
+    {"id": "S9", "speaker": "Project Manager", "text": "We can begin once the platform and budget are confirmed."},
+    {"id": "S10", "speaker": "Developer", "text": "Understood. I will wait for the final requirements."}
+  ],
+  "findings": [
+    {"id": "F1", "type": "project_objective", "status": "proposed", "description": "Develop a mobile application for customers.", "evidence_segment_ids": ["S1"]},
+    {"id": "F2", "type": "unresolved_question", "status": "unresolved", "description": "Whether the application should support Android only or both Android and iOS.", "evidence_segment_ids": ["S2", "S3", "S9"]},
+    {"id": "F3", "type": "unresolved_question", "status": "unresolved", "description": "What is the expected or approved budget for the mobile application?", "evidence_segment_ids": ["S4", "S5", "S9"]},
+    {"id": "F4", "type": "unresolved_question", "status": "unresolved", "description": "Who will be responsible for designing the application's UI?", "evidence_segment_ids": ["S6", "S7"]},
+    {"id": "F5", "type": "pending_action", "status": "pending", "description": "Development can begin once the target platform and budget are confirmed.", "evidence_segment_ids": ["S8", "S9", "S10"]},
+    {"id": "F6", "type": "commitment", "status": "active", "description": "Wait for the final project requirements.", "responsible_speaker": "Developer", "evidence_segment_ids": ["S10"]}
+  ]
+}

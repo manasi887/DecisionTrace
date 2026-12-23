@@ -1,0 +1,20 @@
+
+We need to develop a new student attendance management system.
+
+The system should allow teachers to upload classroom photographs and automatically identify students.
+
+We should also consider Wi-Fi verification to reduce proxy attendance.
+
+That sounds useful, but we need to check whether face recognition will work accurately in crowded classrooms.
+
+We can initially develop the face recognition module using Python and OpenCV.
+
+What database should we use for storing student information?
+
+MySQL could be a suitable option because we already have experience working with it.
+
+We also need to decide who will handle the frontend development.
+
+Let's discuss the technology choices and responsibilities in our next meeting.
+
+We should prepare a basic project plan before starting development.

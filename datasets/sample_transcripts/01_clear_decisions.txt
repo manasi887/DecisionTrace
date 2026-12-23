@@ -1,0 +1,16 @@
+
+Manager: We need to develop a customer feedback dashboard.
+
+Developer: I can handle the backend development.
+
+Manager: Great. The dashboard should include customer ratings, feedback categories, and monthly trends.
+
+Developer: I will complete the backend API by Friday.
+
+Manager: Agreed. I will prepare the UI design by Thursday.
+
+Developer: Once the API is ready, I will share it with the frontend team.
+
+Manager: Let's finalise the dashboard by next Monday.
+
+Developer: Agreed. I will make sure the backend is ready by Friday.

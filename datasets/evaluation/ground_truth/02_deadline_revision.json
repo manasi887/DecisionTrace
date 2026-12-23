@@ -1,0 +1,19 @@
+{
+  "conversation_id": "02_deadline_revision",
+  "segments": [
+    {"id": "S1", "speaker": "Project Manager", "text": "We need to launch the new website by 15 December."},
+    {"id": "S2", "speaker": "Developer", "text": "I can complete the frontend development by 10 December."},
+    {"id": "S3", "speaker": "Project Manager", "text": "Great. The backend integration should also be completed by 12 December."},
+    {"id": "S4", "speaker": "Developer", "text": "I have encountered some API integration issues. I may need two additional days."},
+    {"id": "S5", "speaker": "Project Manager", "text": "In that case, let's move the website launch deadline from 15 December to 18 December."},
+    {"id": "S6", "speaker": "Developer", "text": "Understood. I will complete the integration by 16 December."},
+    {"id": "S7", "speaker": "Project Manager", "text": "Agreed. The final launch deadline is now 18 December."}
+  ],
+  "findings": [
+    {"id": "F1", "type": "project_objective", "status": "accepted", "description": "Launch the new website.", "evidence_segment_ids": ["S1", "S5", "S7"]},
+    {"id": "F2", "type": "commitment", "status": "proposed", "description": "Complete frontend development by 10 December.", "responsible_speaker": "Developer", "deadline": "10 December (year not specified)", "evidence_segment_ids": ["S2"]},
+    {"id": "F3", "type": "deadline", "status": "proposed", "description": "Backend integration should be completed by 12 December.", "deadline": "12 December (year not specified)", "evidence_segment_ids": ["S3"]},
+    {"id": "F4", "type": "deadline_revision", "status": "revised", "description": "Move the website launch deadline from 15 December to 18 December.", "previous_deadline": "15 December", "new_deadline": "18 December", "evidence_segment_ids": ["S1", "S5", "S7"]},
+    {"id": "F5", "type": "commitment", "status": "active", "description": "Complete API integration by 16 December.", "responsible_speaker": "Developer", "deadline": "16 December (year not specified)", "evidence_segment_ids": ["S4", "S6"]}
+  ]
+}
