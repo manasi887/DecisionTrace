@@ -1,193 +1,162 @@
-# DecisionTrace — Transcript Input Format
+# DecisionTrace — Transcript and Live Segment Format
 
-**Version:** 1.0  
+**Version:** 2.0
 **Status:** Initial Specification
 
 ## 1. Purpose
 
-This document defines the accepted transcript formats for DecisionTrace.
+This document defines text transcript compatibility and live timestamped meeting
+segment formats. It preserves the existing `.txt` sample transcript format while
+adding live speech, timestamps, and diarisation data.
 
-The system must support both labelled and unlabelled text transcripts. Each uploaded transcript represents one independent conversation.
+## 2. Supported Inputs
 
-## 2. Supported File Format
+- UTF-8 `.txt` transcripts for labelled or unlabelled conversations.
+- Live audio produces timestamped final and partial transcript segments.
+- A Whisper-compatible model performs speech-to-text.
+- Speaker diarisation adds labels and timestamps.
+- The system does not need to require platform-specific diarisation identities.
 
-- File extension: `.txt`
-- Encoding: UTF-8
-- Multiple conversations can be uploaded separately.
-- Each file is analysed independently.
-- Empty or invalid files must be rejected with an appropriate error message.
+## 3. Labelled Text Transcript Format
 
-## 3. Labelled Transcript Format
-
-A labelled transcript contains speaker identifiers before their respective statements.
-
-### 3.1 Standard Format
-
-Each speaker's statement should follow this structure:
-
-`Speaker Name: Conversation text`
-
-### 3.2 Example
+Each labelled statement may use:
 
 ```text
-Manager: We need to complete the dashboard by Monday.
-
-Developer: The frontend development is almost complete.
-
-Manager: Can we finish the integration by Monday?
-
-Developer: We need two additional days.
-
-Manager: Okay, let's move the deadline to Wednesday.
-
-Developer: I will complete the integration by Wednesday.
+Speaker Name: Conversation text
 ```
-
-### 3.3 Expected System Behaviour
-
-The system should:
-
-- Identify the available speaker labels.
-- Associate statements with their respective speakers.
-- Divide the transcript into individual segments.
-- Preserve the original statement text.
-- Maintain the chronological order of statements.
-- Extract decisions, commitments and deadlines.
-- Identify changes and potential contradictions.
-
-### 3.4 Speaker Representation
-
-Each recognised speaker should have:
-
-- Speaker ID
-- Speaker label
-- Identity-known status
 
 Example:
 
-| Speaker ID | Speaker Label | Identity Known |
-|---|---|---|
-| SPK-001 | Manager | Yes |
-| SPK-002 | Developer | Yes |
-
-Speaker labels are identifiers from the transcript. They are not independently verified real-world identities.
-
-## 4. Unlabelled Transcript Format
-
-An unlabelled transcript contains conversation text without explicit speaker identifiers.
-
-### 4.1 Standard Format
-
-The transcript may contain:
-
-- Individual lines of text.
-- Paragraphs separated by blank lines.
-- Multiple statements without speaker labels.
-
-### 4.2 Example
-
 ```text
-We need to complete the dashboard by Monday.
-
-The frontend development is almost complete.
-
-Can we finish the integration by Monday?
-
-We need two additional days.
-
-Okay, let's move the deadline to Wednesday.
-
-I will complete the integration by Wednesday.
+Manager: We need to complete the dashboard by Monday.
+Developer: I will complete the integration by Wednesday.
 ```
 
-### 4.3 Expected System Behaviour
+The speaker label is a source label, not proof of an independently verified
+identity. The system preserves sequential segments and original text.
 
-The system should:
+## 4. Unlabelled Text Transcript Format
 
-- Divide the text into individual segments.
-- Assign sequential segment IDs.
-- Preserve the original text.
-- Maintain the original order.
-- Extract decisions, commitments and deadlines.
-- Analyse revisions and potential contradictions.
-- Avoid inventing speaker identities.
+```text
+We need to develop a new system.
 
-### 4.4 Segment Representation
+We should discuss responsibilities at the next meeting.
+```
 
-| Segment ID | Speaker | Identity Known |
+The system assigns segment IDs and retains speaker state as unknown. It must not
+infer changes of speaker from line breaks or assume identity.
+
+## 5. Live Segment Representation
+
+Each live or recorded meeting segment should use:
+
+| Field | Type | Description |
 |---|---|---|
-| SEG-001 | Unknown | No |
-| SEG-002 | Unknown | No |
-| SEG-003 | Unknown | No |
-| SEG-004 | Unknown | No |
+| segment_id | UUID or stable string | Unique segment identifier |
+| conversation_id | UUID | Associated meeting |
+| segment_index | Integer | Chronological segment position |
+| speaker_id | UUID, nullable | Diarisation or known speaker reference |
+| speaker_label | String, nullable | Temporary or source label |
+| identity_known | Boolean | Whether a real identity is established |
+| text | String | Transcript text |
+| segment_kind | String | partial or final |
+| start_time_ms | Integer | Meeting-relative start time |
+| end_time_ms | Integer | Meeting-relative end time |
+| start_offset | Integer, nullable | Text-source start character |
+| end_offset | Integer, nullable | Text-source end character |
 
-The system must not assume that every consecutive segment belongs to a different speaker.
+For imported text transcripts, timestamps are unknown unless separately
+supplied. Segment IDs are required; offsets are optional for live audio.
 
-## 5. Internal Transcript Representation
+## 6. Live Transcript Rules
 
-Regardless of the uploaded format, the system should convert the transcript into a common internal representation.
+1. Capture begins only after explicit user start and consent.
+2. Partial segments may be replaced or extended by final segments.
+3. Final segments become the stable evidence record.
+4. Every segment keeps meeting-relative timestamps.
+5. Speaker labels may be provisional until diarisation stabilises.
+6. The UI must distinguish interim and final transcript text.
+7. Never infer real-world identity from a provisional diarisation label.
+8. Preserve original text as far as the transcription pipeline permits.
 
-Each segment should contain:
+## 7. Text Transcript Rules
 
-| Field | Description |
-|---|---|
-| segment_id | Unique segment identifier |
-| conversation_id | Associated conversation |
-| segment_index | Original position in the transcript |
-| speaker_id | Speaker reference, nullable |
-| speaker_label | Original speaker label, if available |
-| text | Original statement |
-| start_offset | Starting character position |
-| end_offset | Ending character position |
+1. Preserve original statement text.
+2. Assign unique segment IDs.
+3. Preserve chronological order.
+4. Use existing labels only when explicitly present.
+5. Keep unknown speaker identities unknown.
+6. Do not merge statements from different source speakers.
+7. Do not turn suggestions into decisions or commitments.
+8. Preserve enough text to locate evidence.
 
-Character offsets will help the system locate and highlight evidence in the original transcript.
+## 8. Evidence Representation
 
-## 6. Parsing Rules
+Every finding should contain:
 
-1. Preserve the original transcript.
-2. Do not change the meaning of statements during preprocessing.
-3. Remove unnecessary whitespace only where safe.
-4. Preserve chronological order.
-5. Assign unique segment IDs.
-6. Use existing speaker labels whenever available.
-7. For unlabelled transcripts, keep speaker information unknown.
-8. Do not merge statements from different speakers.
-9. Do not automatically interpret every sentence as a decision or commitment.
-10. Preserve enough source information to locate every extracted finding.
+- Finding ID.
+- Canonical finding type.
+- Canonical status.
+- One or more evidence segment IDs.
+- Source timestamps where available.
+- Optional source character offsets for text transcripts.
+- A concise evidence explanation.
 
-## 7. Error Handling
+Example:
 
-The system should handle:
+```json
+{
+  "segment_id": "SEG-001",
+  "speaker_label": "Speaker 1",
+  "identity_known": false,
+  "text": "We should move the review to Friday.",
+  "start_time_ms": 125400,
+  "end_time_ms": 128900
+}
+```
 
-- Empty transcripts.
-- Unsupported file extensions.
-- Invalid text encoding.
-- Missing speaker labels.
-- Malformed speaker-label patterns.
-- Very long transcripts.
-- Transcripts containing only general discussion without decisions.
+The example label is illustrative. It does not establish a person’s identity.
 
-## 8. Important Limitations
+## 9. Canonical Findings
 
-- Plain text cannot reliably establish a person's real identity.
-- Unlabelled transcripts do not provide reliable speaker attribution.
-- Automatic audio-based speaker diarisation is outside the MVP.
-- The system must not infer missing conversation context.
-- Ambiguous statements should be marked uncertain rather than treated as confirmed facts.
+Finding types and statuses must match the evaluation dataset taxonomy:
 
-## 9. Expected Output
+- Types: `project_objective`, `requirement`, `commitment`, `deadline`,
+  `deadline_revision`, `budget_information`, `potential_contradiction`,
+  `pending_action`, `planned_action`, `unresolved_question`, `proposal`,
+  `feature_proposal`, `technology_proposal`, and `design_proposal`.
+- Statuses: `accepted`, `active`, `proposed`, `pending`, `planned`, `revised`,
+  `contested`, and `unresolved`.
 
-Both input formats must produce a common structured transcript representation that can be passed to subsequent NLP processing modules.
+Aliases and human-readable labels must not replace canonical values.
 
-This representation will be used for:
+## 10. Parsing and Validation
 
-1. Decision extraction.
-2. Commitment extraction.
-3. Deadline identification.
-4. Revision detection.
-5. Contradiction analysis.
-6. Evidence linking.
+- FastAPI and Pydantic validate segment and finding payloads.
+- Empty live segments should not become evidence.
+- Unsupported or malformed text encodings should produce a clear error.
+- Missing speaker labels must remain unknown.
+- Missing timestamps must remain unknown, not zero or invented.
+- Very long meetings must preserve segment ordering.
+- Invalid evidence references must be rejected or reported.
+
+## 11. Important Limitations
+
+- Text transcripts cannot prove speaker identity or audio timing.
+- Diarisation is probabilistic and may merge or split speakers.
+- Meeting timestamps are relative unless a source supplies absolute time.
+- Whisper-compatible transcription may contain errors or omissions.
+- Ambiguous statements must remain uncertain.
+- AI evidence must not add names, decisions, owners, or commitments absent from
+  the source.
+
+## 12. Compatibility
+
+The existing six sample transcripts must remain unchanged. Existing segment
+IDs and JSON ground truth remain valid for text evaluation. Live meetings may
+add timestamps and diarisation fields while preserving the same finding and
+evidence principles.
 
 ---
 
-**End of Transcript Input Format — Version 1.0**
+**End of Transcript and Live Segment Format — Version 2.0**
