@@ -1,4 +1,5 @@
 from backend.app.models.auth import Role, User, UserRoleAssignment
 from backend.app.models.base import Base
+from backend.app.models.meetings import Conversation
 
-__all__ = ["Base", "Role", "User", "UserRoleAssignment"]
+__all__ = ["Base", "Role", "User", "UserRoleAssignment", "Conversation"]

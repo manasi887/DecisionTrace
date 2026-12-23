@@ -43,6 +43,11 @@ class User(Base):
         foreign_keys="UserRoleAssignment.granted_by_user_id",
         back_populates="granted_by",
     )
+    owned_conversations: Mapped[list["Conversation"]] = relationship(
+        "Conversation",
+        foreign_keys="Conversation.owner_user_id",
+        back_populates="owner",
+    )
 
 
 class Role(Base):
@@ -111,7 +116,7 @@ class UserRoleAssignment(Base):
     )
     conversation_id: Mapped[UUID | None] = mapped_column(
         SQLAlchemyUUID(as_uuid=True),
-        ForeignKey("conversations.conversation_id", ondelete="CASCADE"),
+        ForeignKey("conversations.conversation_id"),
         nullable=True,
         index=True,
     )
