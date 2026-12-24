@@ -58,6 +58,11 @@ class User(Base):
         foreign_keys="MeetingParticipant.user_id",
         back_populates="confirmed_user",
     )
+    responsible_findings: Mapped[list["Finding"]] = relationship(
+        "Finding",
+        foreign_keys="Finding.responsible_user_id",
+        back_populates="responsible_user",
+    )
 
 
 class Role(Base):

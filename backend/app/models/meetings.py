@@ -9,12 +9,13 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    Float,
     String,
     Text,
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import UUID as SQLAlchemyUUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID as SQLAlchemyUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from backend.app.models.base import Base
@@ -98,6 +99,11 @@ class Conversation(Base):
     transcript_segments: Mapped[list["TranscriptSegment"]] = relationship(
         "TranscriptSegment",
         foreign_keys="TranscriptSegment.conversation_id",
+        back_populates="conversation",
+    )
+    findings: Mapped[list["Finding"]] = relationship(
+        "Finding",
+        foreign_keys="Finding.conversation_id",
         back_populates="conversation",
     )
 
@@ -358,3 +364,105 @@ class TranscriptSegment(Base):
 
         self.speaker_id = speaker.speaker_id
         return speaker
+
+
+class Finding(Base):
+    __tablename__ = "findings"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "finding_id",
+            "conversation_id",
+            name="uq_findings_finding_conversation",
+        ),
+        CheckConstraint(
+            "finding_type IN ("
+            "'project_objective', "
+            "'requirement', "
+            "'commitment', "
+            "'deadline', "
+            "'deadline_revision', "
+            "'budget_information', "
+            "'potential_contradiction', "
+            "'pending_action', "
+            "'planned_action', "
+            "'unresolved_question', "
+            "'proposal', "
+            "'feature_proposal', "
+            "'technology_proposal', "
+            "'design_proposal'"
+            ")",
+            name="ck_findings_finding_type",
+        ),
+        CheckConstraint(
+            "status IN ("
+            "'accepted', "
+            "'active', "
+            "'proposed', "
+            "'pending', "
+            "'planned', "
+            "'revised', "
+            "'contested', "
+            "'unresolved'"
+            ")",
+            name="ck_findings_status",
+        ),
+        Index("ix_findings_conversation_id", "conversation_id"),
+        Index("ix_findings_responsible_user_id", "responsible_user_id"),
+        Index("ix_findings_finding_type", "finding_type"),
+        Index("ix_findings_status", "status"),
+    )
+
+    finding_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    finding_type: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    description: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    confidence: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+    responsible_user_id: Mapped[UUID | None] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("users.user_id"),
+        nullable=True,
+    )
+    attributes: Mapped[dict] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=dict,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="findings",
+    )
+    responsible_user: Mapped["User | None"] = relationship(
+        "User",
+        foreign_keys=[responsible_user_id],
+        back_populates="responsible_findings",
+    )
