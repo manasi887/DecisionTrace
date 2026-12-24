@@ -790,6 +790,11 @@ class ConsentRecord(Base):
     __tablename__ = "consent_records"
 
     __table_args__ = (
+        UniqueConstraint(
+            "consent_id",
+            "conversation_id",
+            name="uq_consent_records_consent_conversation",
+        ),
         CheckConstraint(
             "consent_type IN ('recording', 'external_ai', "
             "'temporary_cloud_processing')",
@@ -857,8 +862,10 @@ class ConsentRecord(Base):
     )
     temporary_processing_records: Mapped[list["TemporaryProcessingRecord"]] = relationship(
         "TemporaryProcessingRecord",
-        foreign_keys="TemporaryProcessingRecord.consent_id",
+        foreign_keys="[TemporaryProcessingRecord.consent_id, "
+        "TemporaryProcessingRecord.conversation_id]",
         back_populates="consent",
+        overlaps="temporary_processing_records",
     )
 
 
@@ -998,6 +1005,11 @@ class TemporaryProcessingRecord(Base):
     __tablename__ = "temporary_processing_records"
 
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["consent_id", "conversation_id"],
+            ["consent_records.consent_id", "consent_records.conversation_id"],
+            name="fk_temporary_processing_records_consent_conversation",
+        ),
         CheckConstraint(
             "execution_location IN ('device', 'decisiontrace_cloud', 'external_llm')",
             name="ck_temporary_processing_records_execution_location",
@@ -1040,7 +1052,6 @@ class TemporaryProcessingRecord(Base):
     )
     consent_id: Mapped[UUID] = mapped_column(
         SQLAlchemyUUID(as_uuid=True),
-        ForeignKey("consent_records.consent_id"),
         nullable=False,
     )
     deletion_status: Mapped[str] = mapped_column(
@@ -1062,11 +1073,14 @@ class TemporaryProcessingRecord(Base):
         "Conversation",
         foreign_keys=[conversation_id],
         back_populates="temporary_processing_records",
+        overlaps="temporary_processing_records",
     )
     consent: Mapped["ConsentRecord"] = relationship(
         "ConsentRecord",
-        foreign_keys=[consent_id],
+        foreign_keys="[TemporaryProcessingRecord.consent_id, "
+        "TemporaryProcessingRecord.conversation_id]",
         back_populates="temporary_processing_records",
+        overlaps="conversation,temporary_processing_records",
     )
 
 
