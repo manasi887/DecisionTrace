@@ -132,6 +132,11 @@ class Conversation(Base):
         back_populates="conversation",
         uselist=False,
     )
+    processing_states: Mapped[list["ProcessingState"]] = relationship(
+        "ProcessingState",
+        foreign_keys="ProcessingState.conversation_id",
+        back_populates="conversation",
+    )
 
 
 class Speaker(Base):
@@ -910,4 +915,60 @@ class MeetingStoragePolicy(Base):
         "RetentionPolicy",
         foreign_keys=[retention_policy_id],
         back_populates="meeting_storage_policies",
+    )
+
+
+class ProcessingState(Base):
+    __tablename__ = "processing_states"
+
+    __table_args__ = (
+        CheckConstraint(
+            "processing_status IN ('starting', 'recording', 'processing', "
+            "'completed', 'failed', 'stopped')",
+            name="ck_processing_states_processing_status",
+        ),
+        Index("ix_processing_states_conversation_id", "conversation_id"),
+    )
+
+    processing_event_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    processing_status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+    )
+    previous_status: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+    reason_code: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True,
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
+    ended_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    retryable: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="processing_states",
     )

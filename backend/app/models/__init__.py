@@ -12,6 +12,7 @@ from backend.app.models.meetings import (
     RetentionPolicy,
     ConsentRecord,
     MeetingStoragePolicy,
+    ProcessingState,
 )
 
 __all__ = [
@@ -30,4 +31,5 @@ __all__ = [
     "RetentionPolicy",
     "ConsentRecord",
     "MeetingStoragePolicy",
+    "ProcessingState",
 ]
