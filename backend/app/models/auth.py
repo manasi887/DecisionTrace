@@ -63,6 +63,11 @@ class User(Base):
         foreign_keys="Finding.responsible_user_id",
         back_populates="responsible_user",
     )
+    consent_records: Mapped[list["ConsentRecord"]] = relationship(
+        "ConsentRecord",
+        foreign_keys="ConsentRecord.authenticated_user_id",
+        back_populates="authenticated_user",
+    )
 
 
 class Role(Base):

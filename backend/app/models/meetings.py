@@ -121,6 +121,11 @@ class Conversation(Base):
         foreign_keys="MeetingReport.conversation_id",
         back_populates="conversation",
     )
+    consent_records: Mapped[list["ConsentRecord"]] = relationship(
+        "ConsentRecord",
+        foreign_keys="ConsentRecord.conversation_id",
+        back_populates="conversation",
+    )
 
 
 class Speaker(Base):
@@ -747,4 +752,75 @@ class RetentionPolicy(Base):
         nullable=False,
         default=False,
         server_default="false",
+    )
+
+
+class ConsentRecord(Base):
+    __tablename__ = "consent_records"
+
+    __table_args__ = (
+        CheckConstraint(
+            "consent_type IN ('recording', 'external_ai', "
+            "'temporary_cloud_processing')",
+            name="ck_consent_records_consent_type",
+        ),
+        Index("ix_consent_records_conversation_id", "conversation_id"),
+        Index("ix_consent_records_authenticated_user_id", "authenticated_user_id"),
+    )
+
+    consent_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    authenticated_user_id: Mapped[UUID | None] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("users.user_id"),
+        nullable=True,
+    )
+    participant_reference: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+    consent_type: Mapped[str] = mapped_column(
+        String(40),
+        nullable=False,
+    )
+    disclosed_text_version: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+    )
+    permission_granted: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+    granted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="consent_records",
+    )
+    authenticated_user: Mapped["User | None"] = relationship(
+        "User",
+        foreign_keys=[authenticated_user_id],
+        back_populates="consent_records",
     )
