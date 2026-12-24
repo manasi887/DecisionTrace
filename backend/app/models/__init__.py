@@ -1,6 +1,11 @@
 from backend.app.models.auth import Role, User, UserRoleAssignment
 from backend.app.models.base import Base
-from backend.app.models.meetings import Conversation, MeetingParticipant, Speaker
+from backend.app.models.meetings import (
+    Conversation,
+    MeetingParticipant,
+    Speaker,
+    TranscriptSegment,
+)
 
 __all__ = [
     "Base",
@@ -10,4 +15,5 @@ __all__ = [
     "Conversation",
     "Speaker",
     "MeetingParticipant",
+    "TranscriptSegment",
 ]

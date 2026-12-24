@@ -8,13 +8,14 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Integer,
     String,
     Text,
     UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID as SQLAlchemyUUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from backend.app.models.base import Base
 
@@ -94,6 +95,11 @@ class Conversation(Base):
         foreign_keys="MeetingParticipant.conversation_id",
         back_populates="conversation",
     )
+    transcript_segments: Mapped[list["TranscriptSegment"]] = relationship(
+        "TranscriptSegment",
+        foreign_keys="TranscriptSegment.conversation_id",
+        back_populates="conversation",
+    )
 
 
 class Speaker(Base):
@@ -152,6 +158,15 @@ class Speaker(Base):
         foreign_keys="MeetingParticipant.speaker_id,MeetingParticipant.conversation_id",
         back_populates="speaker",
         overlaps="meeting_participants",
+    )
+    transcript_segments: Mapped[list["TranscriptSegment"]] = relationship(
+        "TranscriptSegment",
+        primaryjoin=(
+            "and_(Speaker.speaker_id == TranscriptSegment.speaker_id, "
+            "Speaker.conversation_id == TranscriptSegment.conversation_id)"
+        ),
+        foreign_keys="TranscriptSegment.speaker_id",
+        viewonly=True,
     )
 
 
@@ -218,3 +233,128 @@ class MeetingParticipant(Base):
         back_populates="meeting_participants",
         overlaps="conversation,meeting_participants",
     )
+
+
+class TranscriptSegment(Base):
+    __tablename__ = "transcript_segments"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "segment_id",
+            "conversation_id",
+            name="uq_transcript_segments_segment_conversation",
+        ),
+        ForeignKeyConstraint(
+            ["speaker_id", "conversation_id"],
+            ["speakers.speaker_id", "speakers.conversation_id"],
+            name="fk_transcript_segments_speaker_conversation",
+        ),
+        CheckConstraint(
+            "transcript_kind IN ('partial', 'final', 'imported')",
+            name="ck_transcript_segments_transcript_kind",
+        ),
+        Index("ix_transcript_segments_conversation_id", "conversation_id"),
+        Index("ix_transcript_segments_speaker_id", "speaker_id"),
+    )
+
+    segment_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    speaker_id: Mapped[UUID | None] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        nullable=True,
+    )
+    segment_index: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+    text: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+    start_offset: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    end_offset: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    start_time_ms: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    end_time_ms: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    transcript_kind: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="transcript_segments",
+        overlaps="transcript_segments",
+    )
+    speaker: Mapped["Speaker | None"] = relationship(
+        "Speaker",
+        primaryjoin=(
+            "and_(TranscriptSegment.speaker_id == Speaker.speaker_id, "
+            "TranscriptSegment.conversation_id == Speaker.conversation_id)"
+        ),
+        foreign_keys="[TranscriptSegment.speaker_id]",
+        back_populates="transcript_segments",
+        overlaps="conversation",
+    )
+
+    @validates("conversation")
+    def validate_conversation(
+        self,
+        key: str,
+        conversation: "Conversation | None",
+    ) -> "Conversation | None":
+        if (
+            conversation is not None
+            and self.speaker is not None
+            and self.speaker.conversation_id != conversation.conversation_id
+        ):
+            raise ValueError(
+                "TranscriptSegment conversation cannot differ from its Speaker conversation"
+            )
+        return conversation
+
+    @validates("speaker")
+    def validate_speaker(
+        self,
+        key: str,
+        speaker: "Speaker | None",
+    ) -> "Speaker | None":
+        if speaker is None:
+            self.speaker_id = None
+            return None
+
+        conversation_id = (
+            self.conversation_id
+            if self.conversation_id is not None
+            else getattr(self.conversation, "conversation_id", None)
+        )
+        if (
+            conversation_id is not None
+            and speaker.conversation_id != conversation_id
+        ):
+            raise ValueError(
+                "Speaker must belong to the TranscriptSegment conversation"
+            )
+
+        self.speaker_id = speaker.speaker_id
+        return speaker
