@@ -137,6 +137,11 @@ class Conversation(Base):
         foreign_keys="ProcessingState.conversation_id",
         back_populates="conversation",
     )
+    temporary_processing_records: Mapped[list["TemporaryProcessingRecord"]] = relationship(
+        "TemporaryProcessingRecord",
+        foreign_keys="TemporaryProcessingRecord.conversation_id",
+        back_populates="conversation",
+    )
 
 
 class Speaker(Base):
@@ -840,6 +845,11 @@ class ConsentRecord(Base):
         foreign_keys=[authenticated_user_id],
         back_populates="consent_records",
     )
+    temporary_processing_records: Mapped[list["TemporaryProcessingRecord"]] = relationship(
+        "TemporaryProcessingRecord",
+        foreign_keys="TemporaryProcessingRecord.consent_id",
+        back_populates="consent",
+    )
 
 
 class MeetingStoragePolicy(Base):
@@ -971,4 +981,80 @@ class ProcessingState(Base):
         "Conversation",
         foreign_keys=[conversation_id],
         back_populates="processing_states",
+    )
+
+
+class TemporaryProcessingRecord(Base):
+    __tablename__ = "temporary_processing_records"
+
+    __table_args__ = (
+        CheckConstraint(
+            "execution_location IN ('device', 'decisiontrace_cloud', 'external_llm')",
+            name="ck_temporary_processing_records_execution_location",
+        ),
+        CheckConstraint(
+            "deletion_status IN ('pending', 'deleted', "
+            "'provider_deletion_limited', 'failed')",
+            name="ck_temporary_processing_records_deletion_status",
+        ),
+        Index("ix_temporary_processing_records_conversation_id", "conversation_id"),
+        Index("ix_temporary_processing_records_consent_id", "consent_id"),
+    )
+
+    temporary_processing_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    execution_location: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    provider_name: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+    purpose: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+    content_categories: Mapped[dict] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=dict,
+    )
+    consent_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("consent_records.consent_id"),
+        nullable=False,
+    )
+    deletion_status: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    completed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="temporary_processing_records",
+    )
+    consent: Mapped["ConsentRecord"] = relationship(
+        "ConsentRecord",
+        foreign_keys=[consent_id],
+        back_populates="temporary_processing_records",
     )
