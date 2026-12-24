@@ -142,6 +142,11 @@ class Conversation(Base):
         foreign_keys="TemporaryProcessingRecord.conversation_id",
         back_populates="conversation",
     )
+    cloud_audio_artifacts: Mapped[list["CloudAudioArtifact"]] = relationship(
+        "CloudAudioArtifact",
+        foreign_keys="CloudAudioArtifact.conversation_id",
+        back_populates="conversation",
+    )
 
 
 class Speaker(Base):
@@ -774,6 +779,11 @@ class RetentionPolicy(Base):
         foreign_keys="MeetingStoragePolicy.retention_policy_id",
         back_populates="retention_policy",
     )
+    cloud_audio_artifacts: Mapped[list["CloudAudioArtifact"]] = relationship(
+        "CloudAudioArtifact",
+        foreign_keys="CloudAudioArtifact.retention_policy_id",
+        back_populates="retention_policy",
+    )
 
 
 class ConsentRecord(Base):
@@ -1057,4 +1067,62 @@ class TemporaryProcessingRecord(Base):
         "ConsentRecord",
         foreign_keys=[consent_id],
         back_populates="temporary_processing_records",
+    )
+
+
+class CloudAudioArtifact(Base):
+    __tablename__ = "cloud_audio_artifacts"
+
+    __table_args__ = (
+        CheckConstraint(
+            "source IN ('microphone', 'system_audio')",
+            name="ck_cloud_audio_artifacts_source",
+        ),
+        Index("ix_cloud_audio_artifacts_conversation_id", "conversation_id"),
+        Index("ix_cloud_audio_artifacts_retention_policy_id", "retention_policy_id"),
+    )
+
+    artifact_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    object_key: Mapped[str] = mapped_column(
+        String(500),
+        nullable=False,
+    )
+    media_type: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+    source: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    retention_policy_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("retention_policies.policy_id"),
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="cloud_audio_artifacts",
+    )
+    retention_policy: Mapped["RetentionPolicy"] = relationship(
+        "RetentionPolicy",
+        foreign_keys=[retention_policy_id],
+        back_populates="cloud_audio_artifacts",
     )

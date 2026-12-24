@@ -14,6 +14,7 @@ from backend.app.models.meetings import (
     MeetingStoragePolicy,
     ProcessingState,
     TemporaryProcessingRecord,
+    CloudAudioArtifact,
 )
 
 __all__ = [
@@ -34,4 +35,5 @@ __all__ = [
     "MeetingStoragePolicy",
     "ProcessingState",
     "TemporaryProcessingRecord",
+    "CloudAudioArtifact",
 ]
