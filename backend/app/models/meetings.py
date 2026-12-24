@@ -116,6 +116,11 @@ class Conversation(Base):
         foreign_keys="DecisionEvent.conversation_id",
         back_populates="conversation",
     )
+    meeting_reports: Mapped[list["MeetingReport"]] = relationship(
+        "MeetingReport",
+        foreign_keys="MeetingReport.conversation_id",
+        back_populates="conversation",
+    )
 
 
 class Speaker(Base):
@@ -661,4 +666,61 @@ class DecisionEvent(Base):
         foreign_keys="[DecisionEvent.segment_id, DecisionEvent.conversation_id]",
         back_populates="decision_events",
         overlaps="conversation,finding,decision_events",
+    )
+
+
+class MeetingReport(Base):
+    __tablename__ = "meeting_reports"
+
+    __table_args__ = (
+        Index("ix_meeting_reports_conversation_id", "conversation_id"),
+    )
+
+    report_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    report_type: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    content: Mapped[dict] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=dict,
+    )
+    generated_by: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    source_disclosed: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="meeting_reports",
     )

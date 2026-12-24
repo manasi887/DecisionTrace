@@ -8,6 +8,7 @@ from backend.app.models.meetings import (
     Finding,
     Evidence,
     DecisionEvent,
+    MeetingReport,
 )
 
 __all__ = [
@@ -22,4 +23,5 @@ __all__ = [
     "Finding",
     "Evidence",
     "DecisionEvent",
+    "MeetingReport",
 ]
