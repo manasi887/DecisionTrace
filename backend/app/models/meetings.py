@@ -126,6 +126,12 @@ class Conversation(Base):
         foreign_keys="ConsentRecord.conversation_id",
         back_populates="conversation",
     )
+    meeting_storage_policy: Mapped["MeetingStoragePolicy | None"] = relationship(
+        "MeetingStoragePolicy",
+        foreign_keys="MeetingStoragePolicy.conversation_id",
+        back_populates="conversation",
+        uselist=False,
+    )
 
 
 class Speaker(Base):
@@ -753,6 +759,11 @@ class RetentionPolicy(Base):
         default=False,
         server_default="false",
     )
+    meeting_storage_policies: Mapped[list["MeetingStoragePolicy"]] = relationship(
+        "MeetingStoragePolicy",
+        foreign_keys="MeetingStoragePolicy.retention_policy_id",
+        back_populates="retention_policy",
+    )
 
 
 class ConsentRecord(Base):
@@ -823,4 +834,80 @@ class ConsentRecord(Base):
         "User",
         foreign_keys=[authenticated_user_id],
         back_populates="consent_records",
+    )
+
+
+class MeetingStoragePolicy(Base):
+    __tablename__ = "meeting_storage_policies"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "conversation_id",
+            name="uq_meeting_storage_policies_conversation",
+        ),
+        CheckConstraint(
+            "storage_scope IN ('cloud', 'device_only')",
+            name="ck_meeting_storage_policies_storage_scope",
+        ),
+        CheckConstraint(
+            "storage_scope != 'device_only' "
+            "OR (cloud_persistence_allowed = false AND backup_allowed = false)",
+            name="ck_meeting_storage_policies_device_only",
+        ),
+        Index("ix_meeting_storage_policies_conversation_id", "conversation_id"),
+        Index("ix_meeting_storage_policies_retention_policy_id", "retention_policy_id"),
+    )
+
+    policy_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    storage_scope: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+    )
+    cloud_persistence_allowed: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+    temporary_cloud_processing_allowed: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+    external_ai_allowed: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+    retention_policy_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("retention_policies.policy_id"),
+        nullable=False,
+    )
+    backup_allowed: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="meeting_storage_policy",
+    )
+    retention_policy: Mapped["RetentionPolicy"] = relationship(
+        "RetentionPolicy",
+        foreign_keys=[retention_policy_id],
+        back_populates="meeting_storage_policies",
     )
