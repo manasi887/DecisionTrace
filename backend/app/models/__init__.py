@@ -6,6 +6,7 @@ from backend.app.models.meetings import (
     Speaker,
     TranscriptSegment,
     Finding,
+    Evidence,
 )
 
 __all__ = [
@@ -18,4 +19,5 @@ __all__ = [
     "MeetingParticipant",
     "TranscriptSegment",
     "Finding",
+    "Evidence",
 ]

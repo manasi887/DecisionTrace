@@ -106,6 +106,11 @@ class Conversation(Base):
         foreign_keys="Finding.conversation_id",
         back_populates="conversation",
     )
+    evidence: Mapped[list["Evidence"]] = relationship(
+        "Evidence",
+        foreign_keys="Evidence.conversation_id",
+        back_populates="conversation",
+    )
 
 
 class Speaker(Base):
@@ -322,6 +327,12 @@ class TranscriptSegment(Base):
         back_populates="transcript_segments",
         overlaps="conversation",
     )
+    evidence: Mapped[list["Evidence"]] = relationship(
+        "Evidence",
+        foreign_keys="[Evidence.segment_id, Evidence.conversation_id]",
+        back_populates="segment",
+        overlaps="evidence",
+    )
 
     @validates("conversation")
     def validate_conversation(
@@ -465,4 +476,88 @@ class Finding(Base):
         "User",
         foreign_keys=[responsible_user_id],
         back_populates="responsible_findings",
+    )
+    evidence: Mapped[list["Evidence"]] = relationship(
+        "Evidence",
+        foreign_keys="[Evidence.finding_id, Evidence.conversation_id]",
+        back_populates="finding",
+        overlaps="evidence",
+    )
+
+
+class Evidence(Base):
+    __tablename__ = "evidence"
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["finding_id", "conversation_id"],
+            ["findings.finding_id", "findings.conversation_id"],
+            name="fk_evidence_finding_conversation",
+        ),
+        ForeignKeyConstraint(
+            ["segment_id", "conversation_id"],
+            ["transcript_segments.segment_id", "transcript_segments.conversation_id"],
+            name="fk_evidence_segment_conversation",
+        ),
+        CheckConstraint(
+            "evidence_role IN ('supporting', 'conflicting', 'revision')",
+            name="ck_evidence_evidence_role",
+        ),
+        Index("ix_evidence_conversation_id", "conversation_id"),
+        Index("ix_evidence_finding_id", "finding_id"),
+        Index("ix_evidence_segment_id", "segment_id"),
+    )
+
+    evidence_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    finding_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        nullable=False,
+    )
+    segment_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        nullable=False,
+    )
+    evidence_role: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    start_time_ms: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    end_time_ms: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    explanation: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="evidence",
+        overlaps="evidence",
+    )
+    finding: Mapped["Finding"] = relationship(
+        "Finding",
+        foreign_keys="[Evidence.finding_id, Evidence.conversation_id]",
+        back_populates="evidence",
+        overlaps="conversation,evidence",
+    )
+    segment: Mapped["TranscriptSegment"] = relationship(
+        "TranscriptSegment",
+        foreign_keys="[Evidence.segment_id, Evidence.conversation_id]",
+        back_populates="evidence",
+        overlaps="conversation,finding,evidence",
     )
