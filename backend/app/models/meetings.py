@@ -111,6 +111,11 @@ class Conversation(Base):
         foreign_keys="Evidence.conversation_id",
         back_populates="conversation",
     )
+    decision_events: Mapped[list["DecisionEvent"]] = relationship(
+        "DecisionEvent",
+        foreign_keys="DecisionEvent.conversation_id",
+        back_populates="conversation",
+    )
 
 
 class Speaker(Base):
@@ -333,6 +338,12 @@ class TranscriptSegment(Base):
         back_populates="segment",
         overlaps="evidence",
     )
+    decision_events: Mapped[list["DecisionEvent"]] = relationship(
+        "DecisionEvent",
+        foreign_keys="[DecisionEvent.segment_id, DecisionEvent.conversation_id]",
+        back_populates="segment",
+        overlaps="decision_events",
+    )
 
     @validates("conversation")
     def validate_conversation(
@@ -483,6 +494,12 @@ class Finding(Base):
         back_populates="finding",
         overlaps="evidence",
     )
+    decision_events: Mapped[list["DecisionEvent"]] = relationship(
+        "DecisionEvent",
+        foreign_keys="[DecisionEvent.finding_id, DecisionEvent.conversation_id]",
+        back_populates="finding",
+        overlaps="decision_events",
+    )
 
 
 class Evidence(Base):
@@ -560,4 +577,88 @@ class Evidence(Base):
         foreign_keys="[Evidence.segment_id, Evidence.conversation_id]",
         back_populates="evidence",
         overlaps="conversation,finding,evidence",
+    )
+
+
+class DecisionEvent(Base):
+    __tablename__ = "decision_events"
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["finding_id", "conversation_id"],
+            ["findings.finding_id", "findings.conversation_id"],
+            name="fk_decision_events_finding_conversation",
+        ),
+        ForeignKeyConstraint(
+            ["segment_id", "conversation_id"],
+            ["transcript_segments.segment_id", "transcript_segments.conversation_id"],
+            name="fk_decision_events_segment_conversation",
+        ),
+        CheckConstraint(
+            "event_type IN ('created', 'revised', 'accepted', 'superseded')",
+            name="ck_decision_events_event_type",
+        ),
+        Index("ix_decision_events_conversation_id", "conversation_id"),
+        Index("ix_decision_events_finding_id", "finding_id"),
+        Index("ix_decision_events_segment_id", "segment_id"),
+        Index(
+            "ix_decision_events_conversation_finding_order",
+            "conversation_id",
+            "finding_id",
+            "event_order",
+        ),
+    )
+
+    event_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    conversation_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        ForeignKey("conversations.conversation_id"),
+        nullable=False,
+    )
+    finding_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        nullable=False,
+    )
+    event_type: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+    previous_value: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+    new_value: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+    segment_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        nullable=False,
+    )
+    event_order: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation",
+        foreign_keys=[conversation_id],
+        back_populates="decision_events",
+        overlaps="finding,segment,decision_events",
+    )
+    finding: Mapped["Finding"] = relationship(
+        "Finding",
+        foreign_keys="[DecisionEvent.finding_id, DecisionEvent.conversation_id]",
+        back_populates="decision_events",
+        overlaps="conversation,segment,decision_events",
+    )
+    segment: Mapped["TranscriptSegment"] = relationship(
+        "TranscriptSegment",
+        foreign_keys="[DecisionEvent.segment_id, DecisionEvent.conversation_id]",
+        back_populates="decision_events",
+        overlaps="conversation,finding,decision_events",
     )
