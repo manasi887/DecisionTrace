@@ -724,3 +724,27 @@ class MeetingReport(Base):
         foreign_keys=[conversation_id],
         back_populates="meeting_reports",
     )
+
+
+class RetentionPolicy(Base):
+    __tablename__ = "retention_policies"
+
+    policy_id: Mapped[UUID] = mapped_column(
+        SQLAlchemyUUID(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+    )
+    retention_days: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    delete_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    backup_enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
